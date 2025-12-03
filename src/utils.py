@@ -220,6 +220,7 @@ class Trajectory_Dataloader():
 
         ped_cnt = 0
         last_frame = 0
+        batch_pednum = 0
         
         for i in range(data_index.shape[1]):
             if i % 1000 == 0:
