@@ -93,7 +93,7 @@ class STGTP(torch.nn.Module):
                     in_channels=1, out_channels=self.args.vit_dim, kernel_size=self.args.patch_size, stride=self.args.patch_size
                 )
 
-            self.encode_vit.heads = nn.Sequential(nn.Linear(in_features=512, out_features=32))
+            self.encode_vit.heads = nn.Sequential(nn.Linear(in_features=self.args.vit_dim, out_features=32))
             self.fusion_num += 32
 
         self.fusion_layer = nn.Linear(self.fusion_num, 32)
@@ -157,8 +157,8 @@ class STGTP(torch.nn.Module):
             )
        
             attn_mask = self.learn_mask(nei_list).unsqueeze(1).repeat(1, 8, 1, 1)
-            if not iftest:
-                attn_mask = attn_mask.view(self.args.obs_length * 8, num_ped, num_ped)
+            # if not iftest:
+            attn_mask = attn_mask.view(self.args.obs_length * 8, num_ped, num_ped)
                 
             spatial_input_embedded = self.spatial_encoder_1(spatial_input_embedded, attn_mask)
             fusion_features.append(spatial_input_embedded)
@@ -169,8 +169,12 @@ class STGTP(torch.nn.Module):
             mu_x = nodes_current[:, :, 0] * self.args.image_size
             mu_y = nodes_current[:, :, 1] * self.args.image_size
 
-            x = torch.linspace(0, self.args.image_size, grid_size).cuda()
-            y = torch.linspace(0, self.args.image_size, grid_size).cuda()
+            if self.args.using_cuda:
+                x = torch.linspace(0, self.args.image_size, grid_size).cuda()
+                y = torch.linspace(0, self.args.image_size, grid_size).cuda()
+            else:
+                x = torch.linspace(0, self.args.image_size, grid_size)
+                y = torch.linspace(0, self.args.image_size, grid_size)
             X, Y = torch.meshgrid(x, y)
             
             total_gaussian = torch.zeros((sum(node_index), grid_size, grid_size), device=device)
